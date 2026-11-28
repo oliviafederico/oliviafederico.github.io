@@ -137,19 +137,21 @@ window.addEventListener("DOMContentLoaded", function () {
     if (r) { lockName(r); setParty(r); }
   });
 
-  setParty(startRec);
-  if (last) {
-    lockName(startRec, last.name);
-    const r = form.querySelector('input[name="attending"][value="' + last.attending + '"]'); if (r) r.checked = true;
-    if (!partnerEl.readOnly && last.partner) partnerEl.value = last.partner;
-    syncCount(); if (last.guests) countEl.value = Math.min(last.guests, countEl.options.length);
-    $("rsvp-email").value = last.email || ""; $("rsvp-diet").value = last.dietary || "";
-    $("rsvp-from").value = last.from || ""; $("rsvp-arrive").value = last.arrive || ""; $("rsvp-leave").value = last.leave || ""; $("rsvp-where").value = last.stayingAt || "";
-    $("rsvp-msg").value = last.message || "";
-    const pz = form.querySelector('input[name="pizza"][value="' + (last.song || "") + '"]'); if (pz) pz.checked = true;
-  } else {
-    lockName(startRec, guest.name);
+  // fill the form with an earlier reply (from this browser, or looked up in the sheet)
+  function fill(d) {
+    const r = form.querySelector('input[name="attending"][value="' + d.attending + '"]'); if (r) r.checked = true;
+    if (!partnerEl.readOnly && d.partner) partnerEl.value = d.partner;
+    syncCount(); if (d.guests) countEl.value = Math.min(d.guests, countEl.options.length);
+    $("rsvp-email").value = d.email || ""; $("rsvp-diet").value = d.dietary || "";
+    $("rsvp-from").value = d.from || ""; $("rsvp-arrive").value = d.arrive || ""; $("rsvp-leave").value = d.leave || ""; $("rsvp-where").value = d.stayingAt || "";
+    $("rsvp-msg").value = d.message || "";
+    const pz = form.querySelector('input[name="pizza"][value="' + (d.song || "") + '"]'); if (pz) pz.checked = true;
+    syncAttend();
   }
+
+  setParty(startRec);
+  if (last) { lockName(startRec, last.name); fill(last); }
+  else lockName(startRec, guest.name);
   syncAttend();
 
   function showDone(data, testMode) {
@@ -164,6 +166,20 @@ window.addEventListener("DOMContentLoaded", function () {
 
   // a guest who already replied sees their reply, with a link to change it
   if (last && last.sent) showDone(last, false);
+
+  // on any phone or computer: look up this guest's (or their partner's) reply in the sheet
+  if (startRec && RSVP_ENDPOINT) {
+    const q = "?lookup=" + encodeURIComponent(startRec.f || guest.name || "") + "&partner=" + encodeURIComponent(startRec.p || "");
+    fetch(RSVP_ENDPOINT + q).then(r => r.json()).then(res => {
+      const d = res && res.rsvp;
+      if (!d || !d.attending) return;
+      // the partner on the invitation is shown as "coming with", whichever of the two replied
+      if (startRec.p && d.name && d.name.toLowerCase() !== (startRec.f || "").toLowerCase()) d.partner = d.name;
+      d.name = nameEl.value; d.sent = true;
+      fill(d); save(KEY, Object.assign({}, d, { type: "rsvp" }));
+      if (form.hidden || !$("rsvp-done").hidden || !last) showDone(d, false);
+    }).catch(() => {});
+  }
   $("rsvp-change").addEventListener("click", e => {
     e.preventDefault(); $("rsvp-done").hidden = true; form.hidden = false; nameEl.focus();
   });
