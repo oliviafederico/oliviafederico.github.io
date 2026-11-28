@@ -25,7 +25,10 @@ window.addEventListener("DOMContentLoaded", function () {
       errFrom: "Diteci da dove arrivate.",
       errNotFound: "Non troviamo questo nome nella lista degli invitati: scrivetelo come appare sul vostro invito.",
       partner: "Nome del vostro accompagnatore",
-      notYou: "Non siete voi? Cambiate nome",
+      partnerLabel: "Insieme a",
+      partnerPh: "Nome e cognome dell'accompagnatore (facoltativo)",
+      howMany: "In quanti verrete?",
+      notYou: "Non siete voi? Uscite e rientrate con il vostro nome",
       errPizza: "Manca la domanda più importante: l'ananas sulla pizza!",
       sending: "Invio…",
       send: "Invia RSVP",
@@ -46,7 +49,10 @@ window.addEventListener("DOMContentLoaded", function () {
       errFrom: "Please tell us where you're traveling from.",
       errNotFound: "We can't find that name on our guest list. Please write it as it appears on your invitation.",
       partner: "Your guest's name",
-      notYou: "Not you? Change name",
+      partnerLabel: "Coming with",
+      partnerPh: "Your guest's first and last name (optional)",
+      howMany: "How many of you are coming?",
+      notYou: "Not you? Sign out and come back in with your name",
       errPizza: "You missed the most important question: pineapple on pizza!",
       sending: "Sending…",
       send: "Send RSVP",
@@ -75,37 +81,35 @@ window.addEventListener("DOMContentLoaded", function () {
   const countLabel = form.querySelector('label[for="rsvp-count"]');
   let rec = null;
 
-  function setParty(r, keepNames) {
-    rec = r;
-    const known = r && (r.f || r.p || r.plus !== undefined);
-    const max = known ? (r.p || r.plus ? 2 : 1) : MAX_GUESTS;
-    const was = +countEl.value || max;
-    countEl.innerHTML = "";
-    for (let i = 1; i <= max; i++) {
-      const o = document.createElement("option"); o.value = i; o.textContent = i; countEl.appendChild(o);
-    }
-    countEl.value = Math.min(keepNames ? was : max, max);
-    countEl.hidden = max === 1; if (countLabel) countLabel.hidden = max === 1;
-    if (countLabel && known && max === 2) countLabel.textContent = lang === "it" ? "Quanti sarete, voi compresi?" : "How many in your party, including you?";
-    drawExtra(keepNames ? undefined : (r && r.p ? [r.p] : []));
-  }
+  // the partner box sits right under the name: locked when the guest list names the partner,
+  // empty (and optional) when it doesn't, so a guest can add who they're coming with
+  extraEl.hidden = true;
+  const partnerWrap = document.createElement("div");
+  partnerWrap.className = "rsvp-partner";
+  partnerWrap.innerHTML = '<label class="rsvp-label" for="rsvp-partner"></label><input id="rsvp-partner" class="rsvp-input" type="text" autocomplete="off">';
+  const partnerEl = partnerWrap.querySelector("input");
+  partnerWrap.querySelector("label").textContent = T.partnerLabel;
+  partnerEl.placeholder = T.partnerPh;
 
-  // one name box for each extra guest (filled in and fixed when we know the partner's name)
-  function drawExtra(values) {
-    const n = +countEl.value, old = values || [...extraEl.querySelectorAll("input")].map(i => i.value);
-    extraEl.innerHTML = "";
-    for (let i = 2; i <= n; i++) {
-      const inp = document.createElement("input");
-      const named = rec && rec.p;
-      inp.type = "text"; inp.className = "rsvp-input";
-      inp.placeholder = rec && rec.plus ? T.partner : T.guest(i);
-      inp.setAttribute("aria-label", inp.placeholder);
-      inp.value = named ? rec.p : (old[i - 2] || "");
-      if (named) inp.readOnly = true;
-      extraEl.appendChild(inp);
-    }
+  let hadPartner = false;
+  function partnerName() { return partnerEl.value.trim(); }
+  function syncCount(keep) {
+    const has = !!partnerName();
+    const was = +countEl.value;
+    countEl.innerHTML = "";
+    for (let i = 1; i <= (has ? 2 : 1); i++) { const o = document.createElement("option"); o.value = i; o.textContent = i; countEl.appendChild(o); }
+    countEl.value = has ? (keep && hadPartner && was === 1 ? 1 : 2) : 1;
+    hadPartner = has;
+    countEl.hidden = !has; if (countLabel) { countLabel.hidden = !has; countLabel.textContent = T.howMany; }
   }
-  countEl.addEventListener("change", () => drawExtra());
+  function setParty(r, keep) {
+    rec = r;
+    partnerEl.value = r && r.p ? r.p : (keep ? partnerEl.value : "");
+    partnerEl.readOnly = !!(r && r.p);
+    syncCount(keep);
+  }
+  function drawExtra() {}
+  partnerEl.addEventListener("input", () => syncCount(true));
 
   function attending() { const r = form.querySelector('input[name="attending"]:checked'); return r ? r.value : ""; }
   function syncAttend() { yesBlock.hidden = attending() !== "yes"; }
@@ -118,12 +122,15 @@ window.addEventListener("DOMContentLoaded", function () {
   const notYou = document.createElement("a");
   notYou.href = "#"; notYou.className = "rsvp-hint rsvp-notyou"; notYou.textContent = T.notYou; notYou.hidden = true;
   nameEl.insertAdjacentElement("afterend", notYou);
+  notYou.insertAdjacentElement("afterend", partnerWrap);
   function lockName(r, typed) {
     nameEl.value = (r && r.f) || typed || nameEl.value;
     nameEl.readOnly = !!r; notYou.hidden = !r;
   }
   notYou.addEventListener("click", e => {
-    e.preventDefault(); lockName(null, ""); nameEl.value = ""; setParty(null); nameEl.focus();
+    e.preventDefault();
+    try { localStorage.removeItem("of-guest"); localStorage.removeItem(KEY); } catch (err) {}
+    location.replace("index.html");
   });
   nameEl.addEventListener("change", () => {
     const r = lookup(nameEl.value.trim());
@@ -134,7 +141,8 @@ window.addEventListener("DOMContentLoaded", function () {
   if (last) {
     lockName(startRec, last.name);
     const r = form.querySelector('input[name="attending"][value="' + last.attending + '"]'); if (r) r.checked = true;
-    if (last.guests) { countEl.value = Math.min(last.guests, countEl.options.length); drawExtra(last.guestNames || []); }
+    if (!partnerEl.readOnly && last.partner) partnerEl.value = last.partner;
+    syncCount(); if (last.guests) countEl.value = Math.min(last.guests, countEl.options.length);
     $("rsvp-email").value = last.email || ""; $("rsvp-diet").value = last.dietary || "";
     $("rsvp-from").value = last.from || ""; $("rsvp-arrive").value = last.arrive || ""; $("rsvp-leave").value = last.leave || ""; $("rsvp-where").value = last.stayingAt || "";
     $("rsvp-msg").value = last.message || "";
@@ -170,16 +178,15 @@ window.addEventListener("DOMContentLoaded", function () {
     if (!rec && window.GUEST_DATA && Object.keys(window.GUEST_DATA).length) { nameEl.focus(); return fail(T.errNotFound); }
     const att = attending();
     if (!att) return fail(T.errAttend);
-    const guests = att === "yes" ? +countEl.value : 0;
-    const guestNames = att === "yes" ? [...extraEl.querySelectorAll("input")].map(i => i.value.trim()) : [];
-    if (guestNames.some(n => !n)) return fail(T.errNames);
+    const guests = att === "yes" ? (+countEl.value || 1) : 0;
+    const guestNames = guests === 2 && partnerName() ? [partnerName()] : [];
     if (att === "yes" && !$("rsvp-from").value.trim()) { $("rsvp-from").focus(); return fail(T.errFrom); }
     if (!form.querySelector('input[name="pizza"]:checked')) return fail(T.errPizza);
 
     const data = {
       type: "rsvp", at: new Date().toISOString(), lang, name, attending: att, guests, guestNames,
       // the partner on the invitation: lets the sheet keep ONE row per couple, whichever partner replies
-      partner: rec && rec.p ? rec.p : "",
+      partner: (rec && rec.p) || partnerName(),
       email: $("rsvp-email").value.trim(),
       dietary: att === "yes" ? $("rsvp-diet").value.trim() : "",
       from: att === "yes" ? $("rsvp-from").value.trim() : "",
