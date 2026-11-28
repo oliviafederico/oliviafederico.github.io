@@ -5,7 +5,7 @@
                                   // New password: python3 tools/password_hash.py "YOUR WORD"
 
   function hash(s) { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(16); }
-  function norm(s) { return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
+  function norm(s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return window.__guest || {}; } }
   function save(g) { window.__guest = g; try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
 
@@ -69,6 +69,10 @@
   if (page === "it" || page === "en") {
     const g = load();
     if (!g.unlocked) { location.replace("index.html"); return; }
+    // only people on the guest list may stay (checked on every page, so removing someone from the sheet + syncing locks them out)
+    if (window.GUEST_DATA && Object.keys(window.GUEST_DATA).length && !(g.name && findGuest(g.name))) {
+      delete g.name; delete g.guest; delete g.done; save(g); location.replace("index.html"); return;
+    }
     if (g.lang !== page) { g.lang = page; save(g); }
     if (g.name && g.lastLog !== today()) {
       g.guest = findGuest(g.name) || null;   // re-check against the current guest list
@@ -94,8 +98,8 @@
     let lang = g.lang || "it";
 
     const T = {
-      it: { name: "Il vostro nome", namePh: "Nome e cognome", next: "Avanti", q: "Una domanda per voi", ansPh: "La vostra risposta…", answerBtn: "Rispondi", enter: "Entra", skip: "Rispondo più tardi", hi: "Ciao", err: "Scrivete nome e cognome.", wrong: "Quasi! La risposta giusta era:", thanks: "Grazie! Ce lo racconterete al matrimonio." },
-      en: { name: "What's your name?", namePh: "First and last name", next: "Next", q: "A question for you", ansPh: "Your answer…", answerBtn: "Answer", enter: "Come in", skip: "I'll answer later", hi: "Hi", err: "Please write your first and last name.", wrong: "So close! The right answer was:", thanks: "Thank you! Tell us more at the wedding." }
+      it: { name: "Il vostro nome", namePh: "Nome e cognome", next: "Avanti", q: "Una domanda per voi", ansPh: "La vostra risposta…", answerBtn: "Rispondi", enter: "Entra", skip: "Rispondo più tardi", hi: "Ciao", err: "Scrivete nome e cognome.", notFound: "Non troviamo questo nome nella lista degli invitati. Scrivete nome e cognome come sull'invito, oppure scriveteci a ogsteinke@gmail.com.", wrong: "Quasi! La risposta giusta era:", thanks: "Grazie! Ce lo racconterete al matrimonio." },
+      en: { name: "What's your name?", namePh: "First and last name", next: "Next", q: "A question for you", ansPh: "Your answer…", answerBtn: "Answer", enter: "Come in", skip: "I'll answer later", hi: "Hi", err: "Please write your first and last name.", notFound: "We can't find that name on our guest list. Please write your first and last name as on your invitation, or email us at ogsteinke@gmail.com.", wrong: "So close! The right answer was:", thanks: "Thank you! Tell us more at the wedding." }
     };
 
     function applyLang() {
@@ -128,7 +132,15 @@
       const name = document.getElementById("name").value.trim();
       if (!norm(name)) { document.getElementById("name-err").hidden = false; return; }
       const guest = findGuest(name);
-      if (!guest && norm(name).split(" ").length < 2) { document.getElementById("name-err").hidden = false; return; }
+      const errEl = document.getElementById("name-err");
+      if (!guest) {
+        const listed = window.GUEST_DATA && Object.keys(window.GUEST_DATA).length;
+        errEl.textContent = (listed && norm(name).split(" ").length >= 2) ? T[lang].notFound : T[lang].err;
+        errEl.hidden = false;
+        if (listed) logVisit("refused (not on list)", { name, guest: null, lang });
+        return;
+      }
+      errEl.textContent = T[lang].err; errEl.hidden = true;
       g.name = name; g.guest = guest || null;
       g.lastLog = today(); logVisit("entered", Object.assign({}, g, { lang }));
       let q;
@@ -177,6 +189,31 @@
     else if (g.unlocked) show("step-lang");
     else show("step-pw");
   }
+
+
+  // ---------- map labels: Italian cities always in Italian, US places always in English ----------
+  // (Our Story map and Getting There map, in both languages; the maps themselves are built by tools/build_*.py)
+  const PLACE_NAMES = [
+    [/\bPenn State( University)?\b/gi, "University Park"],
+    [/\bFiladelfia\b/gi, "Philadelphia"],
+    [/\bMilan(?!o)\b/g, "Milano"], [/\bMILAN(?!O)\b/g, "MILANO"],
+    [/\bRome\b/g, "Roma"], [/\bROME\b/g, "ROMA"],
+    [/\bFlorence\b/g, "Firenze"], [/\bFLORENCE\b/g, "FIRENZE"],
+    [/\bTurin\b/g, "Torino"], [/\bGenoa\b/g, "Genova"], [/\bVenice\b/g, "Venezia"], [/\bNaples\b/g, "Napoli"]
+  ];
+  function fixPlaceNames() {
+    document.querySelectorAll(".story-map svg, .journey").forEach(root => {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const parent = n.parentNode && n.parentNode.nodeName.toLowerCase();
+        if (parent === "script" || parent === "style") continue;
+        let t = n.nodeValue; PLACE_NAMES.forEach(([re, to]) => { t = t.replace(re, to); });
+        if (t !== n.nodeValue) n.nodeValue = t;
+      }
+    });
+  }
+  fixPlaceNames();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixPlaceNames);
 
   // ---------- countdown ----------
   const cd = document.getElementById("cd-days");

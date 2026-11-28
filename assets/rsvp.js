@@ -70,8 +70,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
   // ---------- "log in" by name: match the guest list (assets/guests-data.js) ----------
   // A guest record can carry: f = full name as on the invitation, p = their partner's
-  // full name, plus = true when they may bring an unnamed guest. Older records only have
-  // n (first name): the form then falls back to letting the guest choose 1 or 2.
+  // full name, plus = true when they may bring an unnamed guest. Either partner can log in.
   const lookup = name => (window.LA && window.LA.findGuest && name) ? window.LA.findGuest(name) : null;
   const countLabel = form.querySelector('label[for="rsvp-count"]');
   let rec = null;
@@ -179,6 +178,8 @@ window.addEventListener("DOMContentLoaded", function () {
 
     const data = {
       type: "rsvp", at: new Date().toISOString(), lang, name, attending: att, guests, guestNames,
+      // the partner on the invitation: lets the sheet keep ONE row per couple, whichever partner replies
+      partner: rec && rec.p ? rec.p : "",
       email: $("rsvp-email").value.trim(),
       dietary: att === "yes" ? $("rsvp-diet").value.trim() : "",
       from: att === "yes" ? $("rsvp-from").value.trim() : "",
