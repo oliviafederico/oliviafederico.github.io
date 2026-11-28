@@ -143,45 +143,11 @@
       errEl.textContent = T[lang].err; errEl.hidden = true;
       g.name = name; g.guest = guest || null;
       g.lastLog = today(); logVisit("entered", Object.assign({}, g, { lang }));
-      let q;
-      if (guest && guest.q) q = { text: guest.q, a: guest.a, r: guest.r };
-      else { const D = window.DEFAULT_QUESTIONS; const d = D[parseInt(hash(norm(name)), 16) % D.length]; q = { text: d[lang] }; }
-      g.question = q.text; save(g);
-      const first = guest ? guest.n : name.split(" ")[0];
-      document.getElementById("q-hello").textContent = T[lang].hi + " " + first + "!";
-      document.getElementById("q-text").textContent = q.text;
-      window.__q = q;
-      show("step-q");
-      document.getElementById("answer").focus();
+      save(g);
+      enter();   // straight into the site (the entrance question was removed, Nov 28)
     });
 
-    // step 4: question, then our answer
-    function send(answer) {
-      if (answer && window.ANSWERS_ENDPOINT) {
-        fetch(window.ANSWERS_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ type: "answer", name: g.name, lang, question: g.question, answer, at: new Date().toISOString() }) }).catch(() => {});
-      }
-    }
     function enter() { g.done = true; save(g); setTimeout(() => location.href = lang + ".html", 200); }
-    document.getElementById("form-q").addEventListener("submit", e => {
-      e.preventDefault();
-      const answer = document.getElementById("answer").value.trim();
-      if (!answer) { document.getElementById("answer").focus(); return; }
-      g.answer = answer; save(g); send(answer);
-      const q = window.__q || {}, reply = document.getElementById("q-reply"), right = document.getElementById("q-right");
-      if (q.a) {
-        const ok = answerOk(answer, q.a);
-        reply.textContent = ok ? (q.r || "👏") : T[lang].wrong;
-        right.textContent = ok ? "" : q.a;
-        right.hidden = ok;
-        if (!ok && q.r) { reply.textContent = T[lang].wrong; }
-      } else { reply.textContent = T[lang].thanks; right.hidden = true; }
-      document.getElementById("form-q").hidden = true;
-      document.getElementById("q-result").hidden = false;
-      document.getElementById("go").focus();
-    });
-    document.getElementById("go").addEventListener("click", enter);
-    document.getElementById("skip").addEventListener("click", e => { e.preventDefault(); enter(); });
 
     applyLang();
     // returning guest: jump ahead

@@ -10,13 +10,8 @@
 //  question of their own in the sheet (or whose name isn't found).
 // =====================================================================
 
-// Guests whose name is not in the list above get one of these questions
-// (always the same one for the same name).
-window.DEFAULT_QUESTIONS = [
-  { it: "Che titolo dareste a un ritratto di Olivia & Federico?", en: "What title would you give a portrait of Olivia & Federico?" },
-  { it: "Qual è il vostro ricordo più bello con gli sposi?", en: "What is your favourite memory with the couple?" },
-  { it: "Descrivete Olivia & Federico in tre parole (una deve riguardare i cani).", en: "Describe Olivia & Federico in three words (one must be about dogs)." }
-];
+// The entrance question step was removed (Nov 28): guests go from their name straight into the site.
+window.DEFAULT_QUESTIONS = [];
 
 // Optional: where to send the answers (e.g. a Google Apps Script web app or
 // a Formspree form URL). Leave empty while testing: answers then stay only in
