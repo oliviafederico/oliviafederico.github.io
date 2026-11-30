@@ -5,8 +5,8 @@
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const svgB = J.querySelector(".j-scene-b");
   const steps = [...J.querySelectorAll(".j-step")];
-  const VIEW = { 2: [-474, -640, 3413, 2560], 3: [330, 334, 134, 100.5], 4: [338, 318, 146, 109.5] };   // x y w h of scene B per step
-  const LAST = 4;
+  const VIEW = { 2: [-474, -640, 3413, 2560], 3: [330, 334, 134, 100.5], 4: [338, 318, 146, 109.5], 5: [384, 326, 84, 63] };   // x y w h of scene B per step
+  const LAST = 5;
   let step = 1, view = VIEW[2].slice(), anims = [], autoplay = null, run = 0;
 
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -65,6 +65,7 @@
   const drive = J.querySelector("#j-drive"), car = J.querySelector(".j-car");
   const rail = J.querySelector("#j-rail"), train = J.querySelector(".j-train");
   const boatPath = J.querySelector("#j-boatpath"), boat = J.querySelector(".j-boat");
+  const shuttlePath = J.querySelector("#j-shuttlepath"), shuttle = J.querySelector(".j-shuttle");
 
   async function go(n, opts = {}) {
     stopAll(); clearTimeout(autoplay);
@@ -86,7 +87,14 @@
     } else if (step === 4) {
       await zoomTo(VIEW[4], 1600);
       if (me !== run) return;
+      reveal(shuttlePath, shuttlePath.getTotalLength(), 0);
       await along(boatPath, boat, 2600, false);
+    } else if (step === 5) {
+      reveal(boatPath, boatPath.getTotalLength(), 1);
+      const e = boatPath.getPointAtLength(boatPath.getTotalLength()); boat.setAttribute("transform", `translate(${e.x} ${e.y})`);
+      await zoomTo(VIEW[5], 1400);
+      if (me !== run) return;
+      await along(shuttlePath, shuttle, 2200, false);
     }
     if (me !== run) return;
     if (opts.auto && step < LAST) autoplay = setTimeout(() => go(step + 1, { auto: true }), 2200);
@@ -107,11 +115,12 @@
 
   // first state: the flight, waiting at Boston; play when the map comes into view
   J.dataset.step = 1; steps[0].classList.add("on");
-  reveal(flight, flight.getTotalLength(), 0); reveal(drive, drive.getTotalLength(), 0); reveal(rail, rail.getTotalLength(), 0); reveal(boatPath, boatPath.getTotalLength(), 0);
+  reveal(flight, flight.getTotalLength(), 0); reveal(drive, drive.getTotalLength(), 0); reveal(rail, rail.getTotalLength(), 0); reveal(boatPath, boatPath.getTotalLength(), 0); reveal(shuttlePath, shuttlePath.getTotalLength(), 0);
   const p0 = flight.getPointAtLength(0); plane.setAttribute("transform", `translate(${p0.x} ${p0.y})`);
   const d0 = drive.getPointAtLength(0); car.setAttribute("transform", `translate(${d0.x} ${d0.y})`);
   const r0 = rail.getPointAtLength(0); train.setAttribute("transform", `translate(${r0.x} ${r0.y})`);
   const b0 = boatPath.getPointAtLength(0); boat.setAttribute("transform", `translate(${b0.x} ${b0.y})`);
+  const s0 = shuttlePath.getPointAtLength(0); shuttle.setAttribute("transform", `translate(${s0.x} ${s0.y})`);
   let started = false;
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting && !started) { started = true; go(1, { auto: true }); io.disconnect(); }

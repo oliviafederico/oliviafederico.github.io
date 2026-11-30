@@ -207,3 +207,14 @@
 .j-pier { stroke: #5B5040; stroke-width: .28; stroke-linecap: round; }
 .j-pontoon { fill: #FBF8F1; stroke: #5B5040; stroke-width: .08; }
 .j-prom { display: none; }
+
+/* step 5 (Nov 30): shuttle from the boat up to the Rocca; step 5 shows what step 4 shows, plus the shuttle */
+.journey[data-step="5"] .j-over { opacity: 0; pointer-events: none; }
+.journey[data-step="5"] .j-rail, .journey[data-step="5"] .j-railticks, .journey[data-step="5"] .j-drive,
+.journey[data-step="5"] .j-car, .journey[data-step="5"] .j-train { opacity: 0; }
+.journey[data-step="5"] .j-boat, .journey[data-step="5"] .j-boatroute { opacity: 1; }
+.journey[data-step="5"] .j-pin { animation: jPin .6s ease both; animation-delay: calc(var(--i) * .12s + .6s); }
+.journey[data-step="5"] .j-rocca-box { display: block; }
+.j-shuttle, .j-shuttleroute { opacity: 0; transition: opacity .6s ease; }
+.journey[data-step="5"] .j-shuttle, .journey[data-step="5"] .j-shuttleroute { opacity: 1; }
+.j-shuttleroute { fill: none; stroke: #1E3A5F; stroke-width: 1.2; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
