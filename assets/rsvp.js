@@ -1,12 +1,3 @@
-// =====================================================================
-//  RSVP form (rsvp.qmd / en-rsvp.qmd)
-// =====================================================================
-//  Where the replies go: paste the web-app URL of the Google Apps Script
-//  (tools/rsvp-apps-script.gs) between the quotes. Each reply becomes a
-//  row in the "RSVP" tab of your Google Sheet; a guest who replies again
-//  updates their own row instead of adding a new one.
-//  Leave it empty while testing: the form works, but nothing is saved.
-// =====================================================================
 const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbzGZC5B8EfLxZUtPmlT1Gx9VkNgGiKyNT68tbU6_hdXvuvY6IeSZ04wEAKFPqrduqP3/exec";
 
 window.addEventListener("DOMContentLoaded", function () {
@@ -14,7 +5,7 @@ window.addEventListener("DOMContentLoaded", function () {
   if (!form) return;
   const lang = document.body.classList.contains("page-it") ? "it" : "en";
   const KEY = "of-rsvp";
-  const MAX_GUESTS = 2;   // ✎ party size is at most 2
+  const MAX_GUESTS = 2;
 
   const T = {
     it: {
@@ -74,15 +65,10 @@ window.addEventListener("DOMContentLoaded", function () {
   const nameEl = $("rsvp-name"), countEl = $("rsvp-count"), extraEl = $("rsvp-extra-names");
   const yesBlock = $("rsvp-yes"), errEl = $("rsvp-err"), btn = $("rsvp-send");
 
-  // ---------- "log in" by name: match the guest list (assets/guests-data.js) ----------
-  // A guest record can carry: f = full name as on the invitation, p = their partner's
-  // full name, plus = true when they may bring an unnamed guest. Either partner can log in.
   const lookup = name => (window.LA && window.LA.findGuest && name) ? window.LA.findGuest(name) : null;
   const countLabel = form.querySelector('label[for="rsvp-count"]');
   let rec = null;
 
-  // the partner box sits right under the name: locked when the guest list names the partner,
-  // empty (and optional) when it doesn't, so a guest can add who they're coming with
   extraEl.hidden = true;
   const partnerWrap = document.createElement("div");
   partnerWrap.className = "rsvp-partner";
@@ -115,7 +101,6 @@ window.addEventListener("DOMContentLoaded", function () {
   function syncAttend() { yesBlock.hidden = attending() !== "yes"; }
   form.querySelectorAll('input[name="attending"]').forEach(r => r.addEventListener("change", syncAttend));
 
-  // the name typed at the entrance is the login; the name box is locked to it, with a way to change
   const guest = load("of-guest") || {};
   const last = load(KEY);
   const startRec = lookup(guest.name) || (last ? lookup(last.name) : null);
@@ -137,7 +122,6 @@ window.addEventListener("DOMContentLoaded", function () {
     if (r) { lockName(r); setParty(r); }
   });
 
-  // fill the form with an earlier reply (from this browser, or looked up in the sheet)
   function fill(d) {
     const r = form.querySelector('input[name="attending"][value="' + d.attending + '"]'); if (r) r.checked = true;
     if (!partnerEl.readOnly && d.partner) partnerEl.value = d.partner;
@@ -164,16 +148,14 @@ window.addEventListener("DOMContentLoaded", function () {
     $("rsvp-done").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  // a guest who already replied sees their reply, with a link to change it
   if (last && last.sent) showDone(last, false);
 
-  // on any phone or computer: look up this guest's (or their partner's) reply in the sheet
   if (startRec && RSVP_ENDPOINT) {
     const q = "?lookup=" + encodeURIComponent(startRec.f || guest.name || "") + "&partner=" + encodeURIComponent(startRec.p || "");
     fetch(RSVP_ENDPOINT + q).then(r => r.json()).then(res => {
       const d = res && res.rsvp;
       if (!d || !d.attending) return;
-      // the partner on the invitation is shown as "coming with", whichever of the two replied
+
       if (startRec.p && d.name && d.name.toLowerCase() !== (startRec.f || "").toLowerCase()) d.partner = d.name;
       d.name = nameEl.value; d.sent = true;
       fill(d); save(KEY, Object.assign({}, d, { type: "rsvp" }));
@@ -201,7 +183,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
     const data = {
       type: "rsvp", at: new Date().toISOString(), lang, name, attending: att, guests, guestNames,
-      // the partner on the invitation: lets the sheet keep ONE row per couple, whichever partner replies
+
       partner: (rec && rec.p) || partnerName(),
       email: $("rsvp-email").value.trim(),
       dietary: att === "yes" ? $("rsvp-diet").value.trim() : "",
@@ -209,7 +191,7 @@ window.addEventListener("DOMContentLoaded", function () {
       arrive: att === "yes" ? $("rsvp-arrive").value : "",
       leave: att === "yes" ? $("rsvp-leave").value : "",
       stayingAt: att === "yes" ? $("rsvp-where").value.trim() : "",
-      // pineapple on pizza: sent in the "song" field, so the Google Sheet script needs no change
+
       song: (form.querySelector('input[name="pizza"]:checked') || {}).value || "",
       message: $("rsvp-msg").value.trim(),
       enteredAs: guest.name || "",

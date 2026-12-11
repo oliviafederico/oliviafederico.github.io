@@ -1,4 +1,3 @@
-/* Getting there · journey map (tools/build_journey.py, assets/journey.js) */
 .journey {
   --ink: #1E3A5F; --gold: #B9A57A; --gold-soft: rgba(185,165,122,.45); --paper: #FAF7F0;
   display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 2.4rem;
@@ -16,7 +15,6 @@
 .journey[data-step="1"] .j-scene-b { opacity: 0; pointer-events: none; }
 .journey:not([data-step="1"]) .j-scene-a { opacity: 0; }
 
-/* engraved style: ivory land, pale water with fine water-lining, hairline ink */
 .j-land { fill: #F8F4EA; stroke: var(--ink); stroke-width: .75; stroke-linejoin: round; }
 .j-grat { stroke: var(--gold); stroke-width: .35; opacity: .8; fill: none; }
 .j-deg { font-size: 8px; font-style: italic; fill: #8A7A55 !important; letter-spacing: .05em; }
@@ -35,7 +33,6 @@
 .j-rocca-pin { cursor: pointer; }
 .j-rocca-pin:hover use { opacity: .8; }
 
-/* routes: drawn as the steps play */
 .j-route { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .j-flight { stroke-width: 1.1; }
 .j-rail { stroke-dasharray: none; stroke-width: 1.1; }
@@ -44,7 +41,6 @@
 .j-dot { fill: var(--gold); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .j-plane .j-dot { stroke-width: .9; }
 
-/* labels */
 .j-scene text { font-family: var(--caps, "Cormorant Garamond", serif); fill: var(--ink); }
 .j-label-a { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
 .j-sea { font-size: 17px; font-style: italic; letter-spacing: .5em; fill: #5F7890 !important; }
@@ -66,7 +62,6 @@
 .j-l-hotel { font-size: 2.3px; letter-spacing: .08em; font-weight: 600; fill: var(--ink) !important; }
 .j-lake-d { font-size: 2.5px; font-style: italic; letter-spacing: .55em; fill: #5F7890 !important; }
 
-/* which layer shows at which step */
 .j-detail, .j-over, .j-car, .j-boat, .j-plane, .j-train, .j-rail, .j-railticks, .j-drive { transition: opacity .6s ease; }
 .journey[data-step="2"] .j-detail, .journey[data-step="1"] .j-detail { opacity: 0; pointer-events: none; }
 .journey[data-step="3"] .j-over, .journey[data-step="4"] .j-over { opacity: 0; pointer-events: none; }
@@ -84,7 +79,6 @@
 .journey[data-step="1"] .j-legend, .journey[data-step="2"] .j-legend { display: none; }
 .j-note { text-align: center; font-style: italic; font-size: .82rem; color: #7C8A99; margin: .3rem 0 .1rem; }
 
-/* the steps */
 .j-steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
 .j-step button {
   display: flex; gap: 1rem; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--gold-soft);
@@ -115,7 +109,6 @@
 .journey[data-step="1"] .j-prev { visibility: hidden; }
 @media (max-width: 900px) { .j-extra { margin-left: 0; } }
 
-/* exploring Arona: cards under the map */
 .explore-arona { max-width: 1180px; }
 .sights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-top: 1.5rem; text-align: left; }
 @media (max-width: 900px) { .sights { grid-template-columns: 1fr 1fr; } }
@@ -126,14 +119,12 @@
 .sight > div { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sight .btn-ink { margin: 0; }
 
-/* Arona detail: town blocks, streets, ferry route */
 .j-block { fill: #E2D8C3; }
 .j-street { fill: none; stroke: #CFC4AB; stroke-width: .9; stroke-linecap: round; }
 .j-ld-street { font-size: 1.7px; font-style: italic; fill: #9A8B68 !important; letter-spacing: .08em; }
 .j-ferry { fill: none; stroke: #6F879C; stroke-width: 1.3; stroke-dasharray: 5 3 1 3; vector-effect: non-scaling-stroke; }
 .j-ld-ferry { font-size: 1.9px; font-style: italic; fill: #5A6F86 !important; letter-spacing: .05em; }
 
-/* things to do: cards with a photo */
 .sights { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1100px) { .sights { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) { .sights { grid-template-columns: 1fr 1fr; } }
@@ -145,12 +136,10 @@
 .sight-body { padding: 1.1rem 1.2rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
 .sight-body > div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
 
-/* step 3 · Arona: hotels and the welcome dinner a touch stronger */
 .journey[data-step="3"] .j-l-hotel, .journey[data-step="3"] .j-l-dinner { font-weight: 600; }
 .j-extra li a { text-decoration: none; }
 .j-more a { color: var(--ink); }
 
-/* a fine double rule inside the map frame for the lake views (the Atlantic view draws its own degree border) */
 .j-map::after { content: ""; position: absolute; left: 15px; right: 15px; top: 15px; aspect-ratio: 4 / 3; width: calc(100% - 30px);
   border: 1px solid var(--ink); box-shadow: inset 0 0 0 3px #F8F4EA, inset 0 0 0 3.6px var(--ink); pointer-events: none; opacity: 0; transition: opacity .9s ease; }
 .journey:not([data-step="1"]) .j-map::after { opacity: .9; }
@@ -158,7 +147,6 @@
 .j-map::after { display: none !important; }
 .j-planeicon { fill: var(--ink); stroke: #FBF8F1; stroke-width: 3; paint-order: stroke; }
 
-/* Nov 14 · richer engraved detail (Atlantic: lakes, rivers, mountains; Lake Maggiore: towns, small lakes, woods, runways, train icon) */
 .j-lakes { fill: #E9EEEE; stroke: var(--ink); stroke-width: .45; stroke-linejoin: round; }
 .j-rivers { fill: none; stroke: #6F879C; stroke-width: .45; stroke-linecap: round; opacity: .85; }
 .j-mtn { fill: none; stroke: #6E6650; stroke-width: .45; stroke-linecap: round; }
@@ -182,12 +170,12 @@
 .j-mtn-b.j-mtn-sh { stroke-width: .4; opacity: .4; }
 .j-lake-o2 { font-size: 26px; letter-spacing: .32em; }
 .j-hach { opacity: .38; }
-/* towns and Milan: hatched like Arona and Angera, no blue outline */
+
 .j-townpatch { fill: url(#j-hatch-city); stroke: #B5AC95; stroke-width: .6; vector-effect: non-scaling-stroke; }
 .j-city { fill: url(#j-hatch-city); stroke: #A79E88; stroke-width: .8; vector-effect: non-scaling-stroke; }
 .j-river-sm { stroke-width: .8; }
 .j-isle-b { fill: #F8F4EA; stroke: var(--ink); stroke-width: .7; vector-effect: non-scaling-stroke; }
-/* Nov 14 · wider overview (Lake Como to Novara), borders, peaks; overview type scaled up to match the wider view */
+
 .j-border { fill: none; stroke: #8A7A55; stroke-width: .6; stroke-dasharray: 3 1.6 .6 1.6; stroke-linecap: round; opacity: .9; }
 .j-scene-b .j-border { stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-dasharray: 7 3 1.5 3; }
 .j-band-sh { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
@@ -196,7 +184,7 @@
 .j-lo { font-size: 38px; } .j-lo-it { font-size: 38px; } .j-lo-big { font-size: 52px; } .j-lo-sm { font-size: 28px; } .j-lo-it.j-lo-sm { font-size: 29px; }
 .j-lake-o { font-size: 44px; } .j-lake-o2 { font-size: 34px; } .j-lake-s { font-size: 25px; } .j-river-l { font-size: 31px; } .j-river-s { font-size: 25px; }
 .j-region { font-size: 40px; } .j-region-s { font-size: 28px; letter-spacing: .4em; }
-/* the lakeside promenades, engraved: paved walk, plane trees, little jetties and moored boats, beaches stippled */
+
 .j-walk { fill: none; stroke: #FBF8F1; stroke-width: .4; stroke-linecap: round; }
 .j-walk-e { fill: none; stroke: #7C6E52; stroke-width: .07; stroke-linecap: round; }
 .j-ptree circle { fill: #E3E3CF; stroke: #5F7050; stroke-width: .07; }
@@ -208,7 +196,6 @@
 .j-pontoon { fill: #FBF8F1; stroke: #5B5040; stroke-width: .08; }
 .j-prom { display: none; }
 
-/* step 5 (Nov 30): shuttle from the boat up to the Rocca; step 5 shows what step 4 shows, plus the shuttle */
 .journey[data-step="5"] .j-over { opacity: 0; pointer-events: none; }
 .journey[data-step="5"] .j-rail, .journey[data-step="5"] .j-railticks, .journey[data-step="5"] .j-drive,
 .journey[data-step="5"] .j-car, .journey[data-step="5"] .j-train { opacity: 0; }

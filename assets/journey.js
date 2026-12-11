@@ -1,11 +1,10 @@
-// Getting there · plays the journey map step by step (markup: tools/build_journey.py).
 (function () {
   const J = document.querySelector(".journey");
   if (!J) return;
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const svgB = J.querySelector(".j-scene-b");
   const steps = [...J.querySelectorAll(".j-step")];
-  const VIEW = { 2: [-474, -640, 3413, 2560], 3: [330, 334, 134, 100.5], 4: [338, 318, 146, 109.5], 5: [384, 326, 84, 63] };   // x y w h of scene B per step
+  const VIEW = { 2: [-474, -640, 3413, 2560], 3: [330, 334, 134, 100.5], 4: [338, 318, 146, 109.5], 5: [384, 326, 84, 63] };
   const LAST = 5;
   let step = 1, view = VIEW[2].slice(), anims = [], autoplay = null, run = 0;
 
@@ -23,7 +22,6 @@
   }
   function stopAll() { anims.forEach(a => a.stop = true); anims = []; }
 
-  // draw a dashed route progressively, and move a marker along it
   function along(pathEl, marker, ms, rotate) {
     const L = pathEl.getTotalLength();
     return tween(ms, t => {
@@ -32,7 +30,7 @@
       reveal(pathEl, L, t);
       if (marker) {
         if (marker.tagName === "circle") { marker.setAttribute("cx", p.x); marker.setAttribute("cy", p.y); }
-        else if (marker.dataset.flip) {   // side-view train, car and boat: upright, facing the way they travel, tilted at most data-tilt (35°)
+        else if (marker.dataset.flip) {
           const left = Math.abs(a) > 90, m = marker.dataset.tilt !== undefined ? +marker.dataset.tilt : 35, r = Math.max(-m, Math.min(m, left ? (a > 0 ? a - 180 : a + 180) : a));
           marker.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${r})` + (left ? " scale(-1 1)" : ""));
         }
@@ -40,7 +38,7 @@
       }
     });
   }
-  // reveal the first t of a dashed path by masking it with a solid copy
+
   function reveal(pathEl, L, t) {
     let m = pathEl.__mask;
     if (!m) {
@@ -106,14 +104,12 @@
   J.querySelector(".j-prev").addEventListener("click", () => user(step - 1));
   J.querySelector(".j-replay").addEventListener("click", () => { clearTimeout(autoplay); setView(VIEW[2].slice()); go(1, { auto: true }); });
 
-  // map pins open Google Maps
   J.querySelectorAll(".j-pin[data-href]").forEach(g => {
     const open = () => window.open(g.dataset.href, "_blank", "noopener");
     g.addEventListener("click", open);
     g.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
   });
 
-  // first state: the flight, waiting at Boston; play when the map comes into view
   J.dataset.step = 1; steps[0].classList.add("on");
   reveal(flight, flight.getTotalLength(), 0); reveal(drive, drive.getTotalLength(), 0); reveal(rail, rail.getTotalLength(), 0); reveal(boatPath, boatPath.getTotalLength(), 0); reveal(shuttlePath, shuttlePath.getTotalLength(), 0);
   const p0 = flight.getPointAtLength(0); plane.setAttribute("transform", `translate(${p0.x} ${p0.y})`);

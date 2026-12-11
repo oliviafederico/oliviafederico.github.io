@@ -1,8 +1,6 @@
-// Shared logic: guest state, entry gate, page guard, countdown, reveal.
 (function () {
   const KEY = "of-guest";
-  const PASS_HASH = "7c80c860"; // ✎ hash of the password (case-insensitive).
-                                  // New password: python3 tools/password_hash.py "YOUR WORD"
+  const PASS_HASH = "7c80c860";
 
   function hash(s) { let x = 5381; for (const c of s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(16); }
   function norm(s) { return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -11,8 +9,6 @@
 
   window.LA = { load, save, norm };
 
-  // ---------- visit log: one row in the sheet's "Visits" tab ----------
-  // when a guest enters, and at most once a day when they come back
   function logVisit(what, g) {
     if (!window.ANSWERS_ENDPOINT || !g || !g.name) return;
     const device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "computer";
@@ -24,8 +20,7 @@
   }
   const today = () => new Date().toISOString().slice(0, 10);
 
-  // guest data generated from the Google Sheet by tools/sync_guests.py
-  const SALT = "#olivia-federico-2027"; // must match SALT in tools/sync_guests.py
+  const SALT = "#olivia-federico-2027";
   function unscramble(b64, key) {
     try {
       const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
@@ -42,17 +37,17 @@
     const k = hash(n);
     return D[k] ? unscramble(D[k], n) : null;
   }
-  window.LA.findGuest = findGuest;   // used by the RSVP page to "log in" by name
-  // loose comparison of the guest's answer with the expected one
+  window.LA.findGuest = findGuest;
+
   function answerOk(given, expected) {
     const a = norm(given), b = norm(expected);
     if (!a || !b) return false;
     if (a === b || a.includes(b) || (b.includes(a) && a.length >= 3)) return true;
     const tb = b.split(" ").filter(w => w.length >= 4), ta = a.split(" ");
     if (tb.some(w => ta.includes(w))) return true;
-    // initials, e.g. "HRH" for "His Royal Highness"
+
     if (a.replace(/ /g, "") === b.split(" ").map(w => w[0]).join("")) return true;
-    // small typos
+
     const d = (s, t) => { const m = s.length, n = t.length, dp = Array.from({length: m + 1}, (_, i) => [i]);
       for (let j = 1; j <= n; j++) dp[0][j] = j;
       for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
@@ -61,21 +56,19 @@
     return d(a, b) <= Math.max(1, Math.floor(b.length / 5));
   }
 
-  // ?reset in the address (e.g. index.html?reset) forgets the guest, to test the entry again
   if (/[?&]reset\b/.test(location.search)) { try { localStorage.removeItem(KEY); } catch (e) {} }
 
-  // ---------- guard on the content pages ----------
   const page = ["gate", "it", "en"].find(p => document.body.classList.contains("page-" + p));
   if (page === "it" || page === "en") {
     const g = load();
     if (!g.unlocked) { location.replace("index.html"); return; }
-    // only people on the guest list may stay (checked on every page, so removing someone from the sheet + syncing locks them out)
+
     if (window.GUEST_DATA && Object.keys(window.GUEST_DATA).length && !(g.name && findGuest(g.name))) {
       delete g.name; delete g.guest; delete g.done; save(g); location.replace("index.html"); return;
     }
     if (g.lang !== page) { g.lang = page; save(g); }
     if (g.name && g.lastLog !== today()) {
-      g.guest = findGuest(g.name) || null;   // re-check against the current guest list
+      g.guest = findGuest(g.name) || null;
       g.lastLog = today(); save(g); logVisit("came back", g);
     }
     const hello = document.getElementById("hello");
@@ -83,13 +76,12 @@
       const first = g.name.split(" ")[0];
       hello.textContent = (page === "it" ? "Ciao " : "Hi ") + first + "!";
     }
-    // logout / change guest
+
     document.querySelectorAll("[data-reset]").forEach(a => a.addEventListener("click", e => {
       e.preventDefault(); const g2 = load(); delete g2.name; delete g2.answer; delete g2.done; save(g2); location.href = "index.html";
     }));
   }
 
-  // ---------- entry gate ----------
   if (page === "gate") {
     document.querySelector(".gate").classList.add("js");
     const steps = [...document.querySelectorAll(".step")];
@@ -108,7 +100,6 @@
       document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = T[lang][el.dataset.ph]; });
     }
 
-    // step 1: password
     const pw = document.getElementById("pw");
     document.getElementById("form-pw").addEventListener("submit", e => {
       e.preventDefault();
@@ -120,13 +111,11 @@
       }
     });
 
-    // step 2: language
     document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
       lang = b.dataset.lang; g.lang = lang; save(g); applyLang(); show("step-name");
       document.getElementById("name").focus();
     }));
 
-    // step 3: name
     document.getElementById("form-name").addEventListener("submit", e => {
       e.preventDefault();
       const name = document.getElementById("name").value.trim();
@@ -144,21 +133,18 @@
       g.name = name; g.guest = guest || null;
       g.lastLog = today(); logVisit("entered", Object.assign({}, g, { lang }));
       save(g);
-      enter();   // straight into the site (the entrance question was removed, Nov 28)
+      enter();
     });
 
     function enter() { g.done = true; save(g); setTimeout(() => location.href = lang + ".html", 200); }
 
     applyLang();
-    // returning guest: jump ahead
+
     if (g.unlocked && g.done && g.lang) location.replace(g.lang + ".html");
     else if (g.unlocked) show("step-lang");
     else show("step-pw");
   }
 
-
-  // ---------- map labels: Italian cities always in Italian, US places always in English ----------
-  // (Our Story map and Getting There map, in both languages; the maps themselves are built by tools/build_*.py)
   const PLACE_NAMES = [
     [/\bPenn State( University)?\b/gi, "University Park"],
     [/\bFiladelfia\b/gi, "Philadelphia"],
@@ -181,10 +167,9 @@
   fixPlaceNames();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fixPlaceNames);
 
-  // ---------- countdown ----------
   const cd = document.getElementById("cd-days");
   if (cd) {
-    const target = new Date("2027-09-04T17:00:00+02:00") /* wedding date, time and UTC offset (Italy, summer time) */.getTime();
+    const target = new Date("2027-09-04T17:00:00+02:00") .getTime();
     const h = document.getElementById("cd-hours"), m = document.getElementById("cd-mins");
     const tick = () => {
       let diff = Math.max(0, target - Date.now());
@@ -195,7 +180,6 @@
     tick(); setInterval(tick, 30000);
   }
 
-  // ---------- reveal on scroll ----------
   const els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) els.forEach(e => e.classList.add("visible"));
   else {

@@ -1,16 +1,13 @@
-// Our Story map: Olivia flies Seattle → Philadelphia, drives to Penn State and back, flies on to Boston; Federico takes the train Varese → Milano → Roma (Italy inset),
-// then flies Rome → Boston. Plays when the map comes into view (markup: tools/build_story_map.py).
 (function () {
   const fig = document.querySelector(".story-map"); if (!fig) return;
   const svg = fig.querySelector("svg"), NS = "http://www.w3.org/2000/svg";
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const defs = svg.insertBefore(document.createElementNS(NS, "defs"), svg.firstChild);
-  // each leg: its route, its moving icon, and when it travels (share of the whole animation)
-  // Federico lands in Boston first (by .64); Olivia's last flight lands after him (.95)
+
   const legs = [["#sm-rail-f", ".sm-train", 0, .3], ["#sm-route-f", ".sm-dot-f", .32, .64],
                 ["#sm-route-o1", ".sm-dot-o1", .04, .38], ["#sm-road-o2", ".sm-car-2", .4, .52], ["#sm-road-o3", ".sm-car-3", .54, .66], ["#sm-route-o4", ".sm-dot-o4", .72, .95]].map(([r, d, a, b]) => {
     const p = svg.querySelector(r), dot = svg.querySelector(d), L = p.getTotalLength();
-    // reveal the dashed route with a solid mask that grows along it
+
     const m = document.createElementNS(NS, "mask"); m.id = p.id + "-mask"; m.setAttribute("maskUnits", "userSpaceOnUse");
     ["x", "y"].forEach(k => m.setAttribute(k, -2000)); ["width", "height"].forEach(k => m.setAttribute(k, 6000));
     const mp = document.createElementNS(NS, "path"); mp.setAttribute("d", p.getAttribute("d")); mp.setAttribute("fill", "none");
@@ -28,7 +25,7 @@
       r.mp.setAttribute("stroke-dashoffset", r.L * (1 - t));
       const q = r.p.getPointAtLength(r.L * t), q2 = r.p.getPointAtLength(Math.min(r.L, r.L * t + 1)), q0 = r.p.getPointAtLength(Math.max(0, r.L * t - 1));
       const a = Math.atan2(q2.y - q0.y, q2.x - q0.x) * 180 / Math.PI;
-      if (r.flip) {   // the side-view train stays upright, facing the way it travels, tilted at most 35°
+      if (r.flip) {
         const left = Math.abs(a) > 90, m = r.dot.dataset.tilt !== undefined ? +r.dot.dataset.tilt : 35, rot = Math.max(-m, Math.min(m, left ? (a > 0 ? a - 180 : a + 180) : a));
         r.dot.setAttribute("transform", `translate(${q.x} ${q.y}) rotate(${rot})` + (left ? " scale(-1 1)" : ""));
       } else r.dot.setAttribute("transform", `translate(${q.x} ${q.y}) rotate(${a})`);

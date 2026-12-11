@@ -1,4 +1,3 @@
-// Home page: the menu sits over the photo, then turns ivory once you scroll.
 (function () {
   const nav = document.querySelector(".topnav");
   if (!nav) return;

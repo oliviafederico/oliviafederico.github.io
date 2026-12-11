@@ -1,7 +1,3 @@
-/* "La nostra storia" / "Our story": the page scrolls through a fixed timeline.
-   The couple from assets/runners/ runs at the top of the line, the line fills up
-   as you go, and each moment (photo + words) appears and then makes room for the next.
-   Markup: _story-it.qmd / _story-en.qmd. Style: story.css. */
 (function () {
   var story = document.querySelector('.story');
   if (!story) return;
@@ -16,7 +12,6 @@
 
   story.classList.add('story-on');
 
-  /* --- one dot per moment on the line; the year is written at its first moment --- */
   var tickEls = items.map(function (it, i) {
     var li = document.createElement('li');
     li.style.top = ((i + 0.5) / n * 100) + '%';
@@ -35,21 +30,19 @@
     return li;
   });
 
-  /* --- the couple: reuse the running figure from assets/runners/runners.js --- */
   function adoptRunner() {
     if (runnerSlot.firstChild) return;
     var couple = document.querySelector('.runners--couple');
     if (couple) {
-      runnerSlot.appendChild(couple);         // keeps running (and turning) with the scroll
+      runnerSlot.appendChild(couple);
     } else {
-      var img = document.createElement('img'); // runners.js not on this page: still picture
+      var img = document.createElement('img');
       img.src = 'assets/runners/couple.webp';
       img.alt = '';
       runnerSlot.appendChild(img);
     }
   }
 
-  /* --- the menu is sticky: start the stage just under it --- */
   function measure() {
     var nav = document.querySelector('.topnav');
     var h = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
