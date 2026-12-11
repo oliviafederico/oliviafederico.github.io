@@ -547,3 +547,10 @@ a, button, label, input, select, textarea { -webkit-tap-highlight-color: rgba(18
 .gate-script.gate-full span { font-size: clamp(2.3rem, 6vw, 3.4rem) !important; white-space: nowrap; line-height: 1.15; }
 .gate-script.gate-full .amp { font-size: 2rem !important; margin: .15rem 0 .2rem; }
 @media (max-width: 700px) { .gate-script.gate-full span { font-size: clamp(1.8rem, 8.5vw, 2.4rem) !important; } }
+
+/* Footer: names and date on two lines on phones (Dec 10) */
+@media (max-width: 640px) {
+  .nav-footer-center p .fn, .nav-footer-center p .fd { display: block; }
+  .nav-footer-center p .fdot { display: none; }
+  .nav-footer-center p .fd { margin-top: .35em; }
+}
