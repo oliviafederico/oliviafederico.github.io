@@ -90,8 +90,8 @@
     let lang = g.lang || "it";
 
     const T = {
-      it: { name: "Il vostro nome", namePh: "Nome e cognome", next: "Avanti", q: "Una domanda per voi", ansPh: "La vostra risposta…", answerBtn: "Rispondi", enter: "Entra", skip: "Rispondo più tardi", hi: "Ciao", err: "Scrivete nome e cognome.", notFound: "Non troviamo questo nome nella lista degli invitati. Scrivete nome e cognome come sull'invito, oppure scriveteci a ogsteinke@gmail.com.", wrong: "Quasi! La risposta giusta era:", thanks: "Grazie! Ce lo racconterete al matrimonio." },
-      en: { name: "What's your name?", namePh: "First and last name", next: "Next", q: "A question for you", ansPh: "Your answer…", answerBtn: "Answer", enter: "Come in", skip: "I'll answer later", hi: "Hi", err: "Please write your first and last name.", notFound: "We can't find that name on our guest list. Please write your first and last name as on your invitation, or email us at ogsteinke@gmail.com.", wrong: "So close! The right answer was:", thanks: "Thank you! Tell us more at the wedding." }
+      it: { name: "Il vostro nome", namePh: "Nome e cognome", next: "Avanti", q: "Una domanda per voi", ansPh: "La vostra risposta…", answerBtn: "Rispondi", enter: "Entra", skip: "Rispondo più tardi", hi: "Ciao", err: "Scrivete nome e cognome.", notFound: "Non troviamo questo nome nella lista degli invitati. Scrivete nome e cognome.", wrong: "Quasi! La risposta giusta era:", thanks: "Grazie! Ce lo racconterete al matrimonio." },
+      en: { name: "What's your name?", namePh: "First and last name", next: "Next", q: "A question for you", ansPh: "Your answer…", answerBtn: "Answer", enter: "Come in", skip: "I'll answer later", hi: "Hi", err: "Please write your first and last name.", notFound: "We can't find that name on our guest list. Please write your first and last name.", wrong: "So close! The right answer was:", thanks: "Thank you! Tell us more at the wedding." }
     };
 
     function applyLang() {
